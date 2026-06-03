@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>試紙T&C line數值分析與裁切系統 | Strip Analysis &amp; Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/opencv.js@1.2.1/opencv.js" async id="opencv-js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.11.0/dist/pptxgen.bundle.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --card-bg2: #172032;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --accent-t1: #ef4444;
+            --accent-t2: #fbbf24;
+            --accent-c: #3b82f6;
+            --success: #10b981;
+            --purple: #7c3aed;
+            --cyan: #0891b2;
+            
+            --header-bg: rgba(30, 41, 59, 0.88);
+            --h1-grad: linear-gradient(to right, #818cf8, #c084fc, #38bdf8);
+            --config-bg: rgba(255, 255, 255, 0.05);
+            --item-bg: rgba(0, 0, 0, 0.18);
+            --item-bg-hover: rgba(0, 0, 0, 0.28);
+            --item-border: rgba(255, 255, 255, 0.04);
+            --table-th-bg: #253347;
+            --table-th-inner: rgba(255, 255, 255, 0.05);
+            --table-td-bg: rgba(255, 255, 255, 0.03);
+            --input-bg: rgba(255, 255, 255, 0.06);
+        }
+
+        [data-theme="light"] {
+            --primary: #4f46e5;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --card-bg2: #f1f5f9;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --accent-t1: #dc2626;
+            --accent-t2: #d97706;
+            --accent-c: #2563eb;
+            --success: #059669;
+            --purple: #6d28d9;
+            --cyan: #0891b2;
+            
+            --header-bg: rgba(255, 255, 255, 0.88);
+            --h1-grad: linear-gradient(to right, #4f46e5, #9333ea, #0284c7);
+            --config-bg: rgba(0, 0, 0, 0.03);
+            --item-bg: rgba(0, 0, 0, 0.03);
+            --item-bg-hover: rgba(0, 0, 0, 0.05);
+            --item-border: rgba(0, 0, 0, 0.08);
+            --table-th-bg: #f1f5f9;
+            --table-th-inner: rgba(0, 0, 0, 0.04);
+            --table-td-bg: rgba(0, 0, 0, 0.01);
+            --input-bg: rgba(0, 0, 0, 0.03);
+        }
+
+        [data-theme="midnight"] {
+            --primary: #38bdf8;
+            --bg: #0b1120;
+            --card-bg: #111827;
+            --card-bg2: #0f172a;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --accent-t1: #f87171;
+            --accent-t2: #facc15;
+            --accent-c: #60a5fa;
+            --success: #34d399;
+            --purple: #a78bfa;
+            --cyan: #22d3ee;
+            
+            --header-bg: rgba(11, 17, 32, 0.88);
+            --h1-grad: linear-gradient(to right, #38bdf8, #818cf8, #c084fc);
+            --config-bg: rgba(255, 255, 255, 0.03);
+            --item-bg: rgba(0, 0, 0, 0.3);
+            --item-bg-hover: rgba(0, 0, 0, 0.4);
+            --item-border: rgba(255, 255, 255, 0.03);
+            --table-th-bg: #1e293b;
+            --table-th-inner: rgba(255, 255, 255, 0.03);
+            --table-td-bg: rgba(255, 255, 255, 0.02);
+            --input-bg: rgba(255, 255, 255, 0.04);
+        }
+
+        [data-theme="warm"] {
+            --primary: #d97706;
+            --bg: #fffbf0;
+            --card-bg: #ffffff;
+            --card-bg2: #fef3c7;
+            --text: #451a03;
+            --text-muted: #78350f;
+            --border: #fde68a;
+            --accent-t1: #b91c1c;
+            --accent-t2: #d97706;
+            --accent-c: #1d4ed8;
+            --success: #047857;
+            --purple: #7c3aed;
+            --cyan: #0e7490;
+            
+            --header-bg: rgba(255, 251, 240, 0.88);
+            --h1-grad: linear-gradient(to right, #d97706, #ea580c, #b91c1c);
+            --config-bg: rgba(0, 0, 0, 0.02);
+            --item-bg: rgba(0, 0, 0, 0.02);
+            --item-bg-hover: rgba(0, 0, 0, 0.04);
+            --item-border: rgba(0, 0, 0, 0.06);
+            --table-th-bg: #fef3c7;
+            --table-th-inner: rgba(0, 0, 0, 0.03);
+            --table-td-bg: rgba(0, 0, 0, 0.01);
+            --input-bg: rgba(0, 0, 0, 0.02);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', 'Noto Sans TC', sans-serif; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        header {
+            background: var(--header-bg);
+            backdrop-filter: blur(14px);
+            padding: 0.9rem 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        h1 {
+            font-size: 1.45rem;
+            background: var(--h1-grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+        }
+
+        .header-sub {
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            margin-top: 3px;
+            letter-spacing: 0.03em;
+        }
+
+        .theme-switcher {
+            position: absolute;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .theme-switcher select {
+            background: var(--input-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.7rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .theme-switcher select:focus {
+            border-color: var(--primary);
+        }
+
+        .container {
+            max-width: 980px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.4rem;
+        }
+
+        /* ── Section cards ── */
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 1.4rem 1.6rem;
+            border: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            letter-spacing: 0.02em;
+        }
+
+        .section-title .hint {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* ── Upload card ── */
+        .upload-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2.6rem 2rem;
+            text-align: center;
+            border: 2px dashed var(--border);
+            cursor: pointer;
+            transition: border-color .25s, background .25s, transform .15s;
+            position: relative;
+        }
+
+        .upload-card.drag-over {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.09);
+            transform: scale(1.015);
+        }
+
+        .upload-card:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-icon { font-size: 2.6rem; display: block; margin-bottom: 0.6rem; }
+
+        /* ── Status badge ── */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.28rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-top: 0.7rem;
+        }
+
+        .badge-loading { background: rgba(251,191,36,.13); color: #fbbf24; border: 1px solid rgba(251,191,36,.3); }
+        .badge-ready   { background: rgba(16,185,129,.13); color: #10b981;  border: 1px solid rgba(16,185,129,.3); }
+        .badge-error   { background: rgba(239,68,68,.13);  color: #ef4444;  border: 1px solid rgba(239,68,68,.3); }
+
+        /* ── Controls ── */
+        .controls { display: flex; flex-direction: column; gap: 0.75rem; align-items: center; }
+
+        .config-bar {
+            display: flex;
+            gap: 1.2rem;
+            background: var(--config-bg);
+            padding: 0.6rem 1.6rem;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .config-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.88rem;
+            user-select: none;
+        }
+
+        .config-item input[type="checkbox"] { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
+        .divider-v { border-left: 1px solid var(--border); margin: 0 4px; height: 1.4rem; }
+
+        /* ── Buttons ── */
+        .btn-group { display: flex; gap: 0.55rem; flex-wrap: wrap; justify-content: center; }
+
+        .btn {
+            padding: 0.55rem 1.05rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: filter .18s, transform .15s;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.82rem;
+            font-family: inherit;
+        }
+
+        .btn:hover { filter: brightness(1.18); transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn-primary  { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(99,102,241,.3); }
+        .btn-secondary{ background: var(--border);  color: var(--text); }
+        .btn-sync     { background: var(--success); color: #fff; }
+        .btn-ppt      { background: var(--purple);  color: #fff; box-shadow: 0 4px 14px rgba(124,58,237,.3); }
+        .btn-download { background: var(--cyan);    color: #fff; box-shadow: 0 4px 14px rgba(8,145,178,.28); }
+        .btn-excel    { background: #166534;        color: #fff; }
+
+        /* ── Strip list ── */
+        .strip-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+        .strip-item {
+            background: var(--item-bg);
+            border-radius: 12px;
+            padding: 0.55rem 0.7rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border: 1px solid var(--item-border);
+        }
+
+        .strip-id { width: 28px; font-weight: 800; color: var(--primary); font-size: 0.88rem; text-align: center; flex-shrink: 0; }
+
+        .canvas-container {
+            flex: 1;
+            min-width: 0;
+            position: relative;
+            background: #000;
+            border-radius: 4px;
+            overflow: hidden;
+            max-height: 90px;
+            touch-action: none;
+            border: 1px solid rgba(255,255,255,.1);
+        }
+
+        canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+
+        .mini-table {
+            width: 175px;
+            border-collapse: collapse;
+            font-size: 0.73rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+            flex-shrink: 0;
+            background: var(--item-bg-hover);
+        }
+
+        .mini-table th {
+            background: var(--table-th-inner);
+            padding: 3px 5px;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.68rem;
+        }
+
+        .mini-table td {
+            padding: 4px 6px;
+            border: 1px solid var(--border);
+            text-align: center;
+            font-weight: 700;
+            font-family: 'Outfit', monospace;
+            font-size: 0.98rem;
+        }
+
+        /* ── Density table ── */
+        .excel-table {
+            border-collapse: collapse;
+            margin: 0 auto;
+            font-family: 'Calibri', 'Outfit', sans-serif;
+            background: var(--table-td-bg);
+        }
+        .excel-table th, .excel-table td {
+            border: 1px solid var(--border);
+            padding: 2px 4px;
+            text-align: center;
+            min-width: 64px;
+        }
+        .excel-table th {
+            background-color: var(--table-th-bg);
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+        .excel-table td {
+            background-color: var(--table-td-bg);
+            color: var(--text);
+        }
+
+        /* ── Info section ── */
+        .info-grid { display: flex; flex-direction: column; gap: 0.85rem; }
+
+        .info-row { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; }
+
+        .info-label {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.83rem;
+            min-width: 68px;
+            flex-shrink: 0;
+        }
+
+        .info-input {
+            flex: 1;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 0.42rem 0.8rem;
+            font-size: 0.84rem;
+            font-family: inherit;
+            transition: border-color .18s, background .18s;
+            min-width: 140px;
+        }
+
+        .info-input:focus { border-color: var(--primary); background: rgba(99,102,241,.09); outline: none; }
+        .info-input::placeholder { color: var(--text-muted); }
+
+        .info-line-group { display: flex; gap: 0.7rem; flex-wrap: wrap; flex: 1; }
+        .info-line-item { display: flex; align-items: center; gap: 0.38rem; }
+        .info-line-label { font-weight: 700; font-size: 0.84rem; flex-shrink: 0; }
+
+        /* ── PPT preview ── */
+        .ppt-preview-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 0 2px var(--border), 0 8px 24px rgba(0,0,0,.4);
+        }
+
+        /* ── Fade-in animation ── */
+        .fade-in { animation: fadeInUp .4s ease both; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>試紙T&C line數值分析與裁切系統</h1>
+        <p class="header-sub">上傳照片 ➔ 框選線段 ➔ 判讀數值 ➔ 輸入資訊 ➔ 預覽PPT ➔ 下載檔案</p>
+        <div class="theme-switcher">
+            <select id="themeSelect" onchange="document.documentElement.setAttribute('data-theme', this.value)">
+                <option value="dark">🌙 經典暗色</option>
+                <option value="light">☀️ 潔淨明亮</option>
+                <option value="midnight">🌌 午夜深藍</option>
+                <option value="warm">🍂 溫暖柔和</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- ① 照片上傳 -->
+        <div class="upload-card" id="uploadArea">
+            <span class="upload-icon">📸</span>
+            <p style="font-weight:700; font-size:1.05rem;">上傳或拖曳試紙照片至此</p>
+            <p style="color:var(--text-muted); font-size:0.76rem; margin-top:5px;">支援單排 / 雙排試紙自動排序判讀</p>
+            <input type="file" id="fileInput" accept="image/*" style="display:none;">
+            <div id="cvStatus" class="status-badge badge-loading">⏳ 影像處理核心載入中...</div>
+        </div>
+
+        <!-- ② 線框控制列 (hidden until image loaded) -->
+        <div id="mainControls" class="section-card hidden">
+            <div class="controls">
+                <div class="config-bar">
+                    <label class="config-item">
+                        <input type="checkbox" id="checkT1" checked onchange="renderStrips()">
+                        <span style="color:var(--accent-t1);">●</span> T1
+                    </label>
+                    <label class="config-item">
+                        <input type="checkbox" id="checkT2" onchange="renderStrips()">
+                        <span style="color:var(--accent-t2);">●</span> T2
+                    </label>
+                    <label class="config-item">
+                        <input type="checkbox" id="checkC" checked onchange="renderStrips()">
+                        <span style="color:var(--accent-c);">●</span> C
+                    </label>
+                    <span class="divider-v"></span>
+                    <label class="config-item">
+                        <input type="checkbox" id="lockWidth" checked> 🔒 鎖定線框大小
+                    </label>
+                    <label class="config-item">
+                        <input type="checkbox" id="lockSpacing" checked> 🔗 鎖定線框間距
+                    </label>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-sync"      onclick="syncAllRois()">🔗 同步第一張框位</button>
+                    <button class="btn btn-primary"   onclick="runAnalysis()">⚡ 一鍵判讀數值</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loadingArea" class="hidden" style="text-align:center; padding:.8rem;">
+            <div class="status-badge badge-loading">⏳ 分析試紙中，請稍候...</div>
+        </div>
+
+        <!-- ③ 試紙列表 -->
+        <div id="stripSection" class="section-card hidden">
+            <div class="section-title">🔬 試紙 T/C line 框選區
+                <span class="hint">（拖曳色線調整框位；勾選鎖定後可整組平移）</span>
+            </div>
+            <div class="strip-list" id="stripList"></div>
+        </div>
+
+        <!-- ④ TC line density 數據表 -->
+        <div id="summarySection" class="section-card hidden fade-in">
+            <div class="section-title">📊 T&amp;C line density 數據表
+                <span class="hint">（可直接選取格子數值複製，或是匯出整份 Excel）</span>
+            </div>
+            <div style="overflow-x:auto; display:flex; justify-content:center;">
+                <table class="excel-table" id="summaryTable">
+                    <thead id="summaryHead"></thead>
+                    <tbody id="summaryBody"></tbody>
+                </table>
+            </div>
+            <div style="display:flex; justify-content:center; margin-top:1.1rem;">
+                <button class="btn btn-excel" style="padding:.6rem 1.5rem; font-size:.9rem;" onclick="exportExcel()">
+                    📊 匯出 Excel
+                </button>
+            </div>
+        </div>
+
+        <!-- ⑤ 試紙資訊（選填） -->
+        <div id="infoSection" class="section-card hidden fade-in">
+            <div class="section-title">📋 試紙資訊
+                <span class="hint">（選填）</span>
+            </div>
+            <div class="info-grid">
+
+                <!-- Row: 背板 + T1/T2/C 濃度 -->
+                <div class="info-row">
+                    <span class="info-label">背板：</span>
+                    <div class="info-line-group">
+                        <div class="info-line-item" id="t1InfoRow">
+                            <span class="info-line-label" style="color:var(--accent-t1);">T1：</span>
+                            <input type="text" id="t1InfoInput" class="info-input" style="width:165px;" placeholder="例如：MET 0.3 mg/mL">
+                        </div>
+                        <div class="info-line-item" id="t2InfoRow" style="display:none;">
+                            <span class="info-line-label" style="color:var(--accent-t2);">T2：</span>
+                            <input type="text" id="t2InfoInput" class="info-input" style="width:165px;" placeholder="例如：MOR 0.5 mg/mL">
+                        </div>
+                        <div class="info-line-item" id="cInfoRow">
+                            <span class="info-line-label" style="color:var(--accent-c);">C：</span>
+                            <input type="text" id="cInfoInput" class="info-input" style="width:205px;" value="ABGAM-0500 0.5 mg/mL" placeholder="例如：ABGAM-0500 0.5 mg/mL">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row: 背板詳細 -->
+                <div class="info-row">
+                    <span class="info-label" style="visibility:hidden;">背板：</span>
+                    <input type="text" id="backingInput" class="info-input" placeholder="抗原濃度、NC膜種類、畫線日期等">
+                </div>
+
+                <!-- Row: 膠金墊 -->
+                <div class="info-row">
+                    <span class="info-label">膠金墊：</span>
+                    <input type="text" id="goldInput" class="info-input" placeholder="抗體濃度、pH值、膠金墊種類、噴塗日期等">
+                </div>
+
+                <!-- Row: 其他 -->
+                <div class="info-row">
+                    <span class="info-label">其他：</span>
+                    <input type="text" id="otherInput" class="info-input" placeholder="唾液提供者、集唾方式、test buffer種類等">
+                </div>
+
+                <!-- Row: 測試日期 -->
+                <div class="info-row">
+                    <span class="info-label">測試日期：</span>
+                    <input type="text" id="dateInput" class="info-input" style="max-width:195px;" placeholder="例如：2026.05.28">
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ⑥ PPT 預覽 -->
+        <div id="previewSection" class="section-card hidden fade-in">
+            <div class="section-title">👀 PPT 預覽</div>
+            <div class="ppt-preview-wrapper" id="pptPreviewContainer"></div>
+            <div style="display:flex; justify-content:center; gap:1rem; margin-top:1.1rem;">
+                <button class="btn btn-ppt" style="padding:.7rem 2.2rem; font-size:.93rem;" onclick="previewPPT()">
+                    🔍 重新預覽 PPT
+                </button>
+                <button class="btn btn-download" style="padding:.7rem 2.2rem; font-size:.93rem;" onclick="downloadPPT()">
+                    📥 點擊後下載 PPT
+                </button>
+            </div>
+        </div>
+
+    </div><!-- /container -->
+
+    <script>
+        // ============================================================
+        // Global state
+        // ============================================================
+        let strips      = [];
+        let isDragging  = false;
+        let activeStripIdx = null, activeRoiIdx = null;
+        let dragSide    = 'left', dragStartX = 0;
+        let isCvReady   = false;
+        let analysisRun = false;
+        let currentPres = null;
+
+        // ============================================================
+        // OpenCV init
+        // ============================================================
+        if (typeof cv !== 'undefined') { isCvReady = true; updateCvStatus(true); }
+        else {
+            document.getElementById('opencv-js').onload = () => { isCvReady = true; updateCvStatus(true); };
+        }
+
+        function updateCvStatus(ready) {
+            const el = document.getElementById('cvStatus');
+            if (ready) {
+                el.className = 'status-badge badge-ready';
+                el.textContent = '✅ 影像處理核心已就緒，請上傳照片';
+            }
+        }
+
+        // ============================================================
+        // Upload events
+        // ============================================================
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput  = document.getElementById('fileInput');
+
+        uploadArea.onclick    = () => fileInput.click();
+        fileInput.onchange    = (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); };
+        uploadArea.ondragover = (e) => { e.preventDefault(); uploadArea.classList.add('drag-over'); };
+        uploadArea.ondragleave = ()  => uploadArea.classList.remove('drag-over');
+        uploadArea.ondrop      = (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+        };
+
+        function handleFile(file) {
+            if (!isCvReady) { alert('影像處理核心尚未就緒，請稍候再試。'); return; }
+            processImage(file);
+        }
+
+        // ============================================================
+        // processImage — detect strips with OpenCV
+        // ============================================================
+        async function processImage(file) {
+            // Reset UI
+            ['mainControls','stripSection','summarySection','infoSection','previewSection'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            const loadEl = document.getElementById('loadingArea');
+            loadEl.innerHTML = '<div class="status-badge badge-loading">⏳ 分析試紙中，請稍候...</div>';
+            loadEl.classList.remove('hidden');
+            document.getElementById('stripList').innerHTML = '';
+            strips = []; analysisRun = false; currentPres = null;
+
+            const img = await loadImage(URL.createObjectURL(file));
+            const dScale = 1600 / Math.max(img.width, img.height);
+            const dCanvas = document.createElement('canvas');
+            dCanvas.width  = Math.round(img.width  * dScale);
+            dCanvas.height = Math.round(img.height * dScale);
+            dCanvas.getContext('2d').drawImage(img, 0, 0, dCanvas.width, dCanvas.height);
+
+            setTimeout(() => {
+                try {
+                    // — OpenCV pipeline —
+                    let src      = cv.imread(dCanvas);
+                    let gray     = new cv.Mat(); cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+                    let blurred  = new cv.Mat(); cv.GaussianBlur(gray, blurred, new cv.Size(9, 9), 0);
+                    let edge     = new cv.Mat(); cv.Canny(blurred, edge, 30, 150);
+                    let M        = cv.Mat.ones(5, 5, cv.CV_8U);
+                    let dilated  = new cv.Mat(); cv.dilate(edge, dilated, M, new cv.Point(-1, -1), 2, cv.BORDER_CONSTANT, cv.morphologyDefaultBorderValue());
+                    let contours = new cv.MatVector(), hierarchy = new cv.Mat();
+                    cv.findContours(dilated, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+
+                    let totalArea = dCanvas.width * dCanvas.height;
+                    let minArea = totalArea * 0.002;
+                    let maxArea = totalArea * 0.90;
+
+                    // Filter bounding boxes by area and aspect ratio
+                    let boxes = [];
+                    for (let i = 0; i < contours.size(); ++i) {
+                        let cnt = contours.get(i);
+                        let area = cv.contourArea(cnt, false);
+                        let rotatedRect = cv.minAreaRect(cnt);
+                        let wRect = rotatedRect.size.width;
+                        let hRect = rotatedRect.size.height;
+                        let aspectRatio = Math.max(wRect, hRect) / (Math.min(wRect, hRect) + 1e-5);
+
+                        let r = cv.boundingRect(cnt);
+                        if (area > minArea && area < maxArea && aspectRatio > 2.0 && r.width > 80 && r.height > 15) {
+                            boxes.push(r);
+                        }
+                    }
+
+                    // Filter out non-strip outliers (like sticky notes) using median dimensions
+                    if (boxes.length > 2) {
+                        let sortedH = [...boxes].map(b => b.height).sort((a, b) => a - b);
+                        let rawMedH = sortedH[Math.floor(sortedH.length / 2)];
+                        let sortedW = [...boxes].map(b => b.width).sort((a, b) => a - b);
+                        let rawMedW = sortedW[Math.floor(sortedW.length / 2)];
+
+                        boxes = boxes.filter(b => 
+                            b.height < rawMedH * 2.5 &&    // Drop extremely tall objects (e.g. sticky note paper)
+                            b.width > rawMedW * 0.75 &&    // Drop small fragments
+                            b.width < rawMedW * 1.25       // Drop combined/extremely long objects
+                        );
+                    }
+
+                    // Sort by Y-center, no merging needed after dilate
+                    boxes.sort((a, b) => (a.y + a.height / 2) - (b.y + b.height / 2));
+                    let merged = boxes;
+
+                    // Detect dual-column layout
+                    let columns = [];
+                    if (merged.length > 0) {
+                        merged.sort((a, b) => (a.x + a.width / 2) - (b.x + b.width / 2));
+                        let divider = -1;
+                        for (let i = 0; i < merged.length - 1; i++) {
+                            let gap = (merged[i + 1].x + merged[i + 1].width / 2) - (merged[i].x + merged[i].width / 2);
+                            if (gap > merged[i].width * 0.7) {
+                                divider = ((merged[i + 1].x + merged[i + 1].width / 2) + (merged[i].x + merged[i].width / 2)) / 2;
+                                break;
+                            }
+                        }
+                        if (divider !== -1) {
+                            let leftCol  = merged.filter(b => (b.x + b.width / 2) <  divider).sort((a, b) => a.y - b.y);
+                            let rightCol = merged.filter(b => (b.x + b.width / 2) >= divider).sort((a, b) => a.y - b.y);
+                            if (leftCol.length  > 0) columns.push({ boxes: leftCol,  colIdx: 0 });
+                            if (rightCol.length > 0) columns.push({ boxes: rightCol, colIdx: 1 });
+                        } else {
+                            merged.sort((a, b) => a.y - b.y);
+                            columns.push({ boxes: merged, colIdx: 0 });
+                        }
+                    }
+
+                    // Collect finalBoxes directly (preserve original bounding box of each strip)
+                    let finalBoxes = [];
+                    let allH = [];
+                    columns.forEach(({ boxes: col }) => col.forEach(b => allH.push(b.height)));
+                    allH.sort((a, b) => a - b);
+                    let medH = allH.length > 0 ? allH[Math.floor(allH.length / 2)] : 0;
+
+                    columns.forEach(({ boxes: col, colIdx }) => {
+                        if (col.length === 0) return;
+                        col.forEach(box => {
+                            let cy = box.y + box.height / 2;
+                            finalBoxes.push({ 
+                                x: box.x, 
+                                y: Math.max(0, cy - medH / 2), 
+                                width: box.width, 
+                                height: medH, 
+                                column: colIdx 
+                            });
+                        });
+                    });
+
+                    src.delete(); gray.delete(); blurred.delete(); edge.delete(); M.delete();
+                    dilated.delete(); contours.delete(); hierarchy.delete();
+
+                    if (finalBoxes.length === 0) {
+                        loadEl.innerHTML = '<div class="status-badge badge-error">❌ 找不到試紙，請確認照片清晰度與背景。</div>';
+                        return;
+                    }
+
+                    // Auto-detect line positions from first strip
+                    let t1Init = 0.15, cInit = 0.55;
+                    const detected = detectLinePositions(img, finalBoxes[0], dScale);
+                    if (detected.cPos  !== null) cInit  = detected.cPos;
+                    if (detected.t1Pos !== null) t1Init = detected.t1Pos;
+                    // T2 default midway between T1 and C
+                    let t2Init = (t1Init + cInit) / 2;
+
+                    // Build raw strip objects and calculate avg aspect ratio
+                    let rawStrips = [];
+                    let totalRatio = 0;
+                    finalBoxes.forEach((box, idx) => {
+                        const sw = Math.round(box.width  / dScale);
+                        const sh = Math.round(box.height / dScale);
+
+                        // Raw canvas for density analysis
+                        const rawCanvas = document.createElement('canvas');
+                        rawCanvas.width = sw; rawCanvas.height = sh;
+                        rawCanvas.getContext('2d').drawImage(img, box.x / dScale, box.y / dScale, sw, sh, 0, 0, sw, sh);
+                        
+                        totalRatio += (sw / sh);
+                        rawStrips.push({ box, sw, sh, rawCanvas, column: box.column });
+                    });
+
+                    let avgRatio = totalRatio / rawStrips.length;
+                    let uniformW = 1000;
+                    let uniformH = Math.round(1000 / avgRatio);
+
+                    rawStrips.forEach((s, idx) => {
+                        // Draw onto uniform canvas for PPT to ensure consistent visual size
+                        const uCanvas = document.createElement('canvas');
+                        uCanvas.width = uniformW; uCanvas.height = uniformH;
+                        uCanvas.getContext('2d').drawImage(s.rawCanvas, 0, 0, s.sw, s.sh, 0, 0, uniformW, uniformH);
+
+                        // Filtered canvas: dark border → transparent (for PPT)
+                        const fCanvas = document.createElement('canvas');
+                        fCanvas.width = uniformW; fCanvas.height = uniformH;
+                        const fCtx = fCanvas.getContext('2d');
+                        fCtx.drawImage(uCanvas, 0, 0);
+                        const imgData = fCtx.getImageData(0, 0, uniformW, uniformH);
+                        const px = imgData.data;
+                        for (let p = 0; p < px.length; p += 4) {
+                            if (px[p] < 75 && px[p + 1] < 75 && px[p + 2] < 75) px[p + 3] = 0;
+                        }
+                        fCtx.putImageData(imgData, 0, 0);
+
+                        strips.push({
+                            id: idx + 1,
+                            canvas: s.rawCanvas,
+                            filteredDataUrl: fCanvas.toDataURL('image/png'),
+                            column: s.column,
+                            rois: [
+                                { label: 'T1', x: Math.max(0.01, t1Init - 0.04), w: 0.08, val: 0, color: '#ef4444' },
+                                { label: 'T2', x: Math.max(0.01, t2Init - 0.04), w: 0.08, val: 0, color: '#fbbf24' },
+                                { label: 'C',  x: Math.max(0.01, cInit  - 0.04), w: 0.08, val: 0, color: '#3b82f6' }
+                            ]
+                        });
+                    });
+
+                    loadEl.classList.add('hidden');
+                    document.getElementById('mainControls').classList.remove('hidden');
+                    document.getElementById('stripSection').classList.remove('hidden');
+                    renderStrips();
+
+                    // Auto-fill today's date
+                    const dInp = document.getElementById('dateInput');
+                    if (!dInp.value) {
+                        const now = new Date();
+                        dInp.value = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+                    }
+
+                } catch (err) {
+                    console.error(err);
+                    loadEl.innerHTML = `<div class="status-badge badge-error">❌ 發生錯誤：${err}</div>`;
+                    loadEl.classList.remove('hidden');
+                }
+            }, 50);
+        }
+
+        // ============================================================
+        // Auto-detect line positions (luminance profile)
+        // ============================================================
+        function detectLinePositions(img, box, dScale) {
+            const w = Math.round(box.width / dScale);
+            const h = Math.round(box.height / dScale);
+            const tmp = document.createElement('canvas');
+            tmp.width = w; tmp.height = h;
+            tmp.getContext('2d').drawImage(img, box.x / dScale, box.y / dScale, w, h, 0, 0, w, h);
+            const data = tmp.getContext('2d').getImageData(0, 0, w, h).data;
+
+            const profile = [];
+            for (let x = 0; x < w; x++) {
+                let sum = 0, cnt = 0;
+                for (let y = Math.floor(h * 0.2); y < Math.floor(h * 0.8); y++) {
+                    sum += 0.299 * data[(y * w + x) * 4] + 0.587 * data[(y * w + x) * 4 + 1] + 0.114 * data[(y * w + x) * 4 + 2];
+                    cnt++;
+                }
+                profile.push(sum / cnt);
+            }
+
+            // Smooth
+            const span = Math.floor(w * 0.015);
+            const smoothed = profile.map((_, k) => {
+                let s = 0, c = 0;
+                for (let j = Math.max(0, k - span); j <= Math.min(profile.length - 1, k + span); j++) { s += profile[j]; c++; }
+                return s / c;
+            });
+
+            const ss = Math.floor(w * 0.1), se = Math.floor(w * 0.9);
+            const bgMean   = smoothed.slice(ss, se).reduce((a, b) => a + b, 0) / (se - ss);
+            const threshold = bgMean * 0.97;
+            const candidates = [];
+            for (let x = ss + 1; x < se - 1; x++) {
+                if (smoothed[x] < threshold && smoothed[x] <= smoothed[x - 1] && smoothed[x] <= smoothed[x + 1]) {
+                    let isMin = true;
+                    for (let k = 1; k <= 3; k++) {
+                        if (smoothed[x] > smoothed[x - k] || smoothed[x] > smoothed[x + k]) { isMin = false; break; }
+                    }
+                    if (isMin) candidates.push(x / w);
+                }
+            }
+
+            const result = { t1Pos: null, cPos: null };
+            if (candidates.length > 0) {
+                result.cPos  = Math.max(...candidates);
+                const others = candidates.filter(x => x < result.cPos - 0.04);
+                result.t1Pos = others.length > 0 ? Math.max(...others) : Math.max(0.08, result.cPos - 0.18);
+            }
+            return result;
+        }
+
+        // ============================================================
+        // Render strip list
+        // ============================================================
+        function renderStrips() {
+            const list = document.getElementById('stripList');
+            list.innerHTML = '';
+            const useT1 = document.getElementById('checkT1').checked;
+            const useT2 = document.getElementById('checkT2').checked;
+            const useC  = document.getElementById('checkC').checked;
+
+            // Sync T2 info row visibility
+            document.getElementById('t2InfoRow').style.display = useT2 ? 'flex' : 'none';
+            document.getElementById('t1InfoRow').style.display = useT1 ? 'flex' : 'none';
+            document.getElementById('cInfoRow').style.display  = useC  ? 'flex' : 'none';
+
+            strips.forEach((s, idx) => {
+                const item = document.createElement('div');
+                item.className = 'strip-item';
+                item.innerHTML = `
+                    <div class="strip-id">${s.id}</div>
+                    <div class="canvas-container"><canvas id="canvas-${idx}"></canvas></div>
+                    <table class="mini-table">
+                        <thead><tr>
+                            ${useT1 ? '<th>T1</th>' : ''}
+                            ${useT2 ? '<th>T2</th>' : ''}
+                            ${useC  ? '<th>C</th>'  : ''}
+                        </tr></thead>
+                        <tbody><tr>
+                            ${useT1 ? `<td id="val-${idx}-T1" style="color:#ef4444">--</td>` : ''}
+                            ${useT2 ? `<td id="val-${idx}-T2" style="color:#fbbf24">--</td>` : ''}
+                            ${useC  ? `<td id="val-${idx}-C"  style="color:#3b82f6">--</td>` : ''}
+                        </tr></tbody>
+                    </table>`;
+                list.appendChild(item);
+                drawStrip(idx);
+                attachEvents(document.getElementById(`canvas-${idx}`), idx);
+            });
+        }
+
+        function drawStrip(sIdx) {
+            const s = strips[sIdx];
+            const canvas = document.getElementById(`canvas-${sIdx}`);
+            if (!canvas) return;
+            canvas.width  = s.canvas.width;
+            canvas.height = s.canvas.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(s.canvas, 0, 0);
+
+            const useT1 = document.getElementById('checkT1').checked;
+            const useT2 = document.getElementById('checkT2').checked;
+            const useC  = document.getElementById('checkC').checked;
+
+            s.rois.forEach((roi, idx) => {
+                if ((idx === 0 && !useT1) || (idx === 1 && !useT2) || (idx === 2 && !useC)) return;
+                const x1 = roi.x * canvas.width, x2 = (roi.x + roi.w) * canvas.width;
+                ctx.strokeStyle = roi.color;
+                ctx.lineWidth   = Math.max(1, canvas.height / 30);
+                ctx.beginPath(); ctx.moveTo(x1, 0); ctx.lineTo(x1, canvas.height); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x2, 0); ctx.lineTo(x2, canvas.height); ctx.stroke();
+                ctx.fillStyle = roi.color;
+                ctx.font = `bold ${Math.max(8, canvas.height / 5)}px Outfit`;
+                const lText = roi.label + 'L', rText = roi.label + 'R';
+                ctx.fillText(lText, x1 - ctx.measureText(lText).width - 2, canvas.height - 2);
+                ctx.fillText(rText, x2 + 2, canvas.height - 2);
+            });
+        }
+
+        // ============================================================
+        // ROI drag events
+        // ============================================================
+        function attachEvents(canvas, sIdx) {
+            canvas.onmousemove = (e) => {
+                if (isDragging) return;
+                const rect   = canvas.getBoundingClientRect();
+                const mouseX = (e.clientX - rect.left) / rect.width;
+                const useT1  = document.getElementById('checkT1').checked;
+                const useT2  = document.getElementById('checkT2').checked;
+                const useC   = document.getElementById('checkC').checked;
+                const lkW    = document.getElementById('lockWidth').checked;
+                let cursor   = 'crosshair';
+                strips[sIdx].rois.forEach((roi, rIdx) => {
+                    if ((rIdx===0&&!useT1)||(rIdx===1&&!useT2)||(rIdx===2&&!useC)) return;
+                    if (lkW) {
+                        if (mouseX > roi.x - 0.02 && mouseX < roi.x + roi.w + 0.02) cursor = 'move';
+                    } else {
+                        if (Math.abs(mouseX - roi.x) < 0.02 || Math.abs(mouseX - (roi.x + roi.w)) < 0.02) cursor = 'col-resize';
+                        else if (mouseX > roi.x && mouseX < roi.x + roi.w) cursor = 'move';
+                    }
+                });
+                canvas.style.cursor = cursor;
+            };
+
+            canvas.onmousedown = (e) => {
+                const rect   = canvas.getBoundingClientRect();
+                const mouseX = (e.clientX - rect.left) / rect.width;
+                const useT1  = document.getElementById('checkT1').checked;
+                const useT2  = document.getElementById('checkT2').checked;
+                const useC   = document.getElementById('checkC').checked;
+                const lkW    = document.getElementById('lockWidth').checked;
+                strips[sIdx].rois.forEach((roi, rIdx) => {
+                    if ((rIdx===0&&!useT1)||(rIdx===1&&!useT2)||(rIdx===2&&!useC)) return;
+                    if (lkW) {
+                        if (mouseX > roi.x - 0.02 && mouseX < roi.x + roi.w + 0.02) {
+                            isDragging = true; activeStripIdx = sIdx; activeRoiIdx = rIdx;
+                            dragSide = 'center'; dragStartX = mouseX - roi.x;
+                        }
+                    } else {
+                        const fw = 0.04;
+                        if (Math.abs(mouseX - roi.x) < fw) {
+                            isDragging = true; activeStripIdx = sIdx; activeRoiIdx = rIdx; dragSide = 'left';
+                        } else if (Math.abs(mouseX - (roi.x + roi.w)) < fw) {
+                            isDragging = true; activeStripIdx = sIdx; activeRoiIdx = rIdx; dragSide = 'right';
+                        } else if (mouseX > roi.x && mouseX < roi.x + roi.w) {
+                            isDragging = true; activeStripIdx = sIdx; activeRoiIdx = rIdx;
+                            dragSide = 'center'; dragStartX = mouseX - roi.x;
+                        }
+                    }
+                });
+            };
+        }
+
+        window.onmousemove = (e) => {
+            if (!isDragging) return;
+            const canvas = document.getElementById(`canvas-${activeStripIdx}`);
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            let mx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const roi       = strips[activeStripIdx].rois[activeRoiIdx];
+            const lkW       = document.getElementById('lockWidth').checked;
+            const lkSpacing = document.getElementById('lockSpacing').checked;
+
+            if (dragSide === 'left') {
+                const oldR = roi.x + roi.w;
+                roi.x = Math.min(oldR - 0.01, mx);
+                roi.w = oldR - roi.x;
+            } else if (dragSide === 'right') {
+                roi.w = Math.max(0.01, mx - roi.x);
+            } else if (dragSide === 'center') {
+                if (lkW && lkSpacing) {
+                    let minDx = -Infinity, maxDx = Infinity;
+                    strips[activeStripIdx].rois.forEach(r => {
+                        minDx = Math.max(minDx, -r.x);
+                        maxDx = Math.min(maxDx, 1 - r.x - r.w);
+                    });
+                    let dx = mx - dragStartX - roi.x;
+                    dx = Math.max(minDx, Math.min(maxDx, dx));
+                    strips[activeStripIdx].rois.forEach(r => { r.x += dx; });
+                } else {
+                    roi.x = Math.max(0, Math.min(1 - roi.w, mx - dragStartX));
+                }
+            }
+            drawStrip(activeStripIdx);
+        };
+
+        window.onmouseup = () => { isDragging = false; };
+
+        function syncAllRois() {
+            const first = JSON.parse(JSON.stringify(strips[0].rois));
+            strips.forEach((s, i) => { if (i !== 0) { s.rois = JSON.parse(JSON.stringify(first)); drawStrip(i); } });
+        }
+
+        // ============================================================
+        // runAnalysis — compute density + fill editable table
+        // ============================================================
+        function runAnalysis() {
+            const useT1 = document.getElementById('checkT1').checked;
+            const useT2 = document.getElementById('checkT2').checked;
+            const useC  = document.getElementById('checkC').checked;
+
+            // Build header
+            const head = document.getElementById('summaryHead');
+            const body = document.getElementById('summaryBody');
+            head.innerHTML = `<tr>
+                <th>序號</th>
+                ${useT1 ? '<th style="color:#ef4444;">T1</th>' : ''}
+                ${useT2 ? '<th style="color:#fbbf24;">T2</th>' : ''}
+                ${useC  ? '<th style="color:#3b82f6;">C</th>'  : ''}
+            </tr>`;
+            body.innerHTML = '';
+
+            strips.forEach((s, idx) => {
+                const ctx  = s.canvas.getContext('2d');
+                const data = ctx.getImageData(0, 0, s.canvas.width, s.canvas.height).data;
+                const w = s.canvas.width, h = s.canvas.height;
+
+                // Luminance profile (middle 60% of height)
+                const profile = [];
+                for (let x = 0; x < w; x++) {
+                    let sum = 0, cnt = 0;
+                    for (let y = Math.floor(h * 0.2); y < Math.floor(h * 0.8); y++) {
+                        sum += 0.299 * data[(y * w + x) * 4] + 0.587 * data[(y * w + x) * 4 + 1] + 0.114 * data[(y * w + x) * 4 + 2];
+                        cnt++;
+                    }
+                    profile.push(sum / cnt);
+                }
+
+                const rowNum = idx + 1;
+                let rowHtml  = `<tr><td style="color:var(--text-muted); font-weight:800;">${s.id}</td>`;
+
+                s.rois.forEach((roi, rIdx) => {
+                    const active = (rIdx===0&&useT1)||(rIdx===1&&useT2)||(rIdx===2&&useC);
+                    if (!active) return;
+
+                    const sX = Math.floor(roi.x * w), eX = Math.floor((roi.x + roi.w) * w);
+                    const roiP = profile.slice(sX, eX);
+                    const mv   = Math.min(...roiP), pi = roiP.indexOf(mv);
+                    let ps = 0, pc = 0;
+                    for (let i = pi - 2; i <= pi + 2; i++) if (roiP[i] !== undefined) { ps += roiP[i]; pc++; }
+                    const peak = ps / pc;
+
+                    let bg = 0;
+                    const LF = 20, sp = 10;
+                    if      (roi.label === 'T1') bg = getMean(profile, Math.max(0, sX - LF - sp), Math.max(0, sX - sp));
+                    else if (roi.label === 'C')  bg = getMean(profile, Math.min(w, eX + sp), Math.min(w, eX + sp + LF));
+                    else bg = (getMean(profile, Math.max(0, sX - LF - sp), Math.max(0, sX - sp)) +
+                                getMean(profile, Math.min(w, eX + sp), Math.min(w, eX + sp + LF))) / 2;
+
+                    let density = Math.max(0, Math.round(bg - peak));
+                    if (density < 3) density = 0;
+                    roi.val = density;
+
+                    // Update mini-table
+                    const valEl = document.getElementById(`val-${idx}-${roi.label}`);
+                    if (valEl) valEl.innerText = roi.val;
+
+                    // Read-only table cell
+                    const inputId = `${roi.label.toLowerCase()}_input_${rowNum}`;
+                    rowHtml += `<td id="${inputId}" style="color:${roi.color}; font-weight:700;">${roi.val}</td>`;
+                });
+
+                body.innerHTML += rowHtml + '</tr>';
+            });
+
+            document.getElementById('summarySection').classList.remove('hidden');
+            document.getElementById('infoSection').classList.remove('hidden');
+            analysisRun = true;
+
+            // Auto-generate PPT preview
+            previewPPT();
+        }
+
+        function onDensityChange(stripIdx, roiIdx, value) {
+            const v = parseFloat(value);
+            if (!isNaN(v)) strips[stripIdx].rois[roiIdx].val = v;
+        }
+
+        // ============================================================
+        // handlePaste — Excel multi-cell paste
+        // ============================================================
+        function handlePaste(e, startRow, startCol) {
+            e.preventDefault();
+            const useT1 = document.getElementById('checkT1').checked;
+            const useT2 = document.getElementById('checkT2').checked;
+            const useC  = document.getElementById('checkC').checked;
+            const activeCols = [useT1 ? 't1' : null, useT2 ? 't2' : null, useC ? 'c' : null].filter(Boolean);
+            const roiMap = { t1: 0, t2: 1, c: 2 };
+
+            const pasteData = (e.clipboardData || window.clipboardData).getData('text');
+            const rows = pasteData.trim().split('\n');
+            rows.forEach((row, i) => {
+                const cells  = row.trim().split('\t');
+                const rowIdx = startRow + i; // 1-based
+                cells.forEach((cell, j) => {
+                    const colIdx = startCol - 1 + j; // 0-based into activeCols
+                    if (colIdx < 0 || colIdx >= activeCols.length) return;
+                    if (rowIdx < 1 || rowIdx > strips.length) return;
+                    const colName = activeCols[colIdx];
+                    const el = document.getElementById(`${colName}_input_${rowIdx}`);
+                    if (el) {
+                        el.value = cell.trim();
+                        const v = parseFloat(cell.trim());
+                        if (!isNaN(v) && roiMap[colName] !== undefined)
+                            strips[rowIdx - 1].rois[roiMap[colName]].val = v;
+                    }
+                });
+            });
+        }
+
+        // ============================================================
+        // previewPPT — build DOM preview + PptxGenJS object
+        // ============================================================
+        function previewPPT() {
+            if (strips.length === 0) { alert('請先上傳照片。'); return; }
+
+            const pres = new PptxGenJS();
+            pres.layout = 'LAYOUT_16x9';
+            const slide = pres.addSlide();
+
+            const previewContainer = document.getElementById('pptPreviewContainer');
+            previewContainer.innerHTML = '';
+
+            const slideW = 10, slideH = 5.625; // inches
+
+            // Read metadata
+            const useT1    = document.getElementById('checkT1').checked;
+            const useT2    = document.getElementById('checkT2').checked;
+            const useC     = document.getElementById('checkC').checked;
+            const t1Info   = document.getElementById('t1InfoInput').value  || '';
+            const t2Info   = document.getElementById('t2InfoInput').value  || '';
+            const cInfo    = document.getElementById('cInfoInput').value   || '';
+            const backing  = document.getElementById('backingInput').value || '';
+            const gold     = document.getElementById('goldInput').value    || '';
+            const other    = document.getElementById('otherInput').value   || '';
+            const testDate = document.getElementById('dateInput').value    || '';
+            const fontFace = 'Times New Roman, DFKai-SB';
+
+            // ── Header: Date box ──
+            const dateW = Math.max(1.5, testDate.length * 0.12 + 0.2), dateH = 0.34;
+            slide.addShape(pres.ShapeType.rect, {
+                x: 0.1, y: 0.05, w: dateW, h: dateH,
+                line: { color: '000000', pt: 2.25, dashType: 'solid' },
+                fill: { color: 'FFFFFF' }
+            });
+            slide.addText(testDate, {
+                x: 0.1, y: 0.05, w: dateW, h: dateH,
+                fontSize: 14, fontFace: 'Times New Roman', bold: true,
+                color: '000000', align: 'center', valign: 'middle'
+            });
+
+            // DOM date box
+            const dateDiv = document.createElement('div');
+            dateDiv.style.cssText = `position:absolute; left:1%; top:1%;
+                width:${dateW / slideW * 100}%; height:6%;
+                border:2px solid #000; background:#fff;
+                display:flex; align-items:center; justify-content:center;
+                font-size:min(1.4vw,11px); font-family:'Times New Roman'; font-weight:bold; color:#000;`;
+            dateDiv.innerText = testDate;
+            previewContainer.appendChild(dateDiv);
+
+            // ── Header: Metadata text ──
+            const metaX = 0.1 + dateW + 0.2;
+            const metaW = Math.max(2.0, slideW - metaX - 0.1);
+            let t1t2cText = '';
+            if (useT1) t1t2cText += `T1 : ${t1Info}    `;
+            if (useT2) t1t2cText += `T2 : ${t2Info}    `;
+            if (useC)  t1t2cText += `C Line : ${cInfo}`;
+            const combinedParts = [
+                { text: '背板 : ',  options: { fontFace } },
+                { text: (t1t2cText ? t1t2cText + '    ' : '') + backing + '\n', options: { fontFace } },
+                { text: '膠金墊 : ', options: { fontFace } },
+                { text: gold + '\n', options: { fontFace } },
+                { text: '其他 : ',  options: { fontFace } },
+                { text: other,      options: { fontFace } }
+            ];
+            slide.addText(combinedParts, { x: metaX, y: 0.05, w: metaW, h: 1.0, fontSize: 8, color: '000000', align: 'left', valign: 'top' });
+
+            const titleDiv = document.createElement('div');
+            titleDiv.style.cssText = `position:absolute; left:${metaX / slideW * 100}%; top:1%;
+                text-align:left; font-size:min(0.9vw,7px);
+                font-family:'Times New Roman',DFKai-SB; color:#000; white-space:pre-wrap; line-height:1.25;`;
+            titleDiv.innerText = `背板 : ${t1t2cText ? t1t2cText + '    ' : ''}${backing}\n膠金墊 : ${gold}\n其他 : ${other}`;
+            previewContainer.appendChild(titleDiv);
+
+            // ── Strip layout ──
+            const isTwoColumn = strips.some(s => s.column === 1);
+            const leftStrips  = strips.filter(s => s.column === 0);
+
+            // Compute target strip size in inches
+            const avgAspect = strips[0].canvas.width / strips[0].canvas.height;
+            let targetW = 5.25 / 2.54;
+            let targetH = targetW / avgAspect;
+            if (targetH < 0.6 / 2.54) { targetH = 0.6 / 2.54;  targetW = targetH * avgAspect; }
+            if (targetH > 0.8 / 2.54) { targetH = 0.8 / 2.54;  targetW = targetH * avgAspect; }
+            if (targetW < 5.0 / 2.54) { targetW = 5.0 / 2.54;  targetH = targetW / avgAspect; }
+            if (targetW > 5.5 / 2.54) { targetW = 5.5 / 2.54;  targetH = targetW / avgAspect; }
+
+            const textHeight    = 0.12;
+            const spacingToText = 0.01;
+            const spacingToNext = 0.02;
+            const groupHeight   = targetH + spacingToText + textHeight + spacingToNext;
+            const startY        = 0.85;
+
+            let leftCount = 0, rightCount = 0;
+
+            strips.forEach((s, i) => {
+                let left, currentTop;
+                if (!isTwoColumn) {
+                    left       = (slideW - targetW) / 2;
+                    currentTop = startY + i * groupHeight;
+                } else {
+                    const gap = 0.2;
+                    if (s.column === 0) {
+                        left       = 5.0 - targetW - gap / 2;
+                        currentTop = startY + leftCount * groupHeight;
+                        leftCount++;
+                    } else {
+                        left       = 5.0 + gap / 2;
+                        currentTop = startY + rightCount * groupHeight;
+                        rightCount++;
+                    }
+                }
+
+                // PPT strip image
+                slide.addImage({ data: s.filteredDataUrl, x: left, y: currentTop, w: targetW, h: targetH });
+
+                // DOM strip image
+                const imgEl = document.createElement('img');
+                imgEl.src = s.filteredDataUrl;
+                imgEl.style.cssText = `position:absolute;
+                    left:${left / slideW * 100}%; top:${currentTop / slideH * 100}%;
+                    width:${targetW / slideW * 100}%; height:${targetH / slideH * 100}%;
+                    object-fit:fill;`;
+                previewContainer.appendChild(imgEl);
+
+                // ── Density values — aligned under ROI centers ──
+                const textY = currentTop + targetH + spacingToText;
+                const wVal  = 0.5; // text box width per value (inches)
+
+                s.rois.forEach((roi, rIdx) => {
+                    const active = (rIdx===0&&useT1)||(rIdx===1&&useT2)||(rIdx===2&&useC);
+                    if (!active) return;
+
+                    // Read from editable input (reflects manual edits)
+                    const inputId = `${roi.label.toLowerCase()}_input_${i + 1}`;
+                    const inputEl = document.getElementById(inputId);
+                    const val     = inputEl ? (inputEl.value || inputEl.innerText || "").trim() : String(roi.val);
+
+                    // Center text box under ROI center point
+                    const roiCenterFrac = roi.x + roi.w / 2;
+                    const textCenterX   = left + targetW * roiCenterFrac;
+                    const textX         = Math.max(0, Math.min(slideW - wVal, textCenterX - wVal / 2));
+
+                    // PPT text element
+                    slide.addText(val, {
+                        x: textX, y: textY, w: wVal, h: textHeight,
+                        fontSize: 7, fontFace: 'Times New Roman',
+                        align: 'center', valign: 'top', color: '000000',
+                        margin: 0, line: { type: 'none' }
+                    });
+
+                    // DOM text element
+                    const textDiv = document.createElement('div');
+                    textDiv.style.cssText = `position:absolute;
+                        left:${textX / slideW * 100}%; top:${textY / slideH * 100}%;
+                        width:${wVal / slideW * 100}%;
+                        text-align:center; font-size:min(1.2vw,8px);
+                        font-family:'Times New Roman'; color:#000;`;
+                    textDiv.innerText = val;
+                    previewContainer.appendChild(textDiv);
+                });
+            });
+
+            currentPres = pres;
+            document.getElementById('previewSection').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth' });
+            }, 200);
+        }
+
+        // ============================================================
+        // downloadPPT
+        // ============================================================
+        function downloadPPT() {
+            if (!currentPres) { alert('請先點擊「一鍵判讀數值」或「重新預覽 PPT」。'); return; }
+            currentPres.writeFile({ fileName: '試紙分析報告.pptx' });
+        }
+
+        // ============================================================
+        // exportExcel
+        // ============================================================
+        function exportExcel() {
+            if (!analysisRun) { alert('請先執行「一鍵判讀數值」。'); return; }
+            const useT1 = document.getElementById('checkT1').checked;
+            const useT2 = document.getElementById('checkT2').checked;
+            const useC  = document.getElementById('checkC').checked;
+            const header = ['序號', ...(useT1 ? ['T1'] : []), ...(useT2 ? ['T2'] : []), ...(useC ? ['C'] : [])];
+            const data   = [header];
+            strips.forEach((s, idx) => {
+                const row = [s.id];
+                if (useT1) { const el = document.getElementById(`t1_input_${idx + 1}`); row.push(el ? (parseFloat(el.value || el.innerText) || 0) : 0); }
+                if (useT2) { const el = document.getElementById(`t2_input_${idx + 1}`); row.push(el ? (parseFloat(el.value || el.innerText) || 0) : 0); }
+                if (useC)  { const el = document.getElementById(`c_input_${idx + 1}`);  row.push(el ? (parseFloat(el.value || el.innerText) || 0) : 0); }
+                data.push(row);
+            });
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Density');
+            XLSX.writeFile(wb, 'Density_Report.xlsx');
+        }
+
+        // ============================================================
+        // Helpers
+        // ============================================================
+        function getMean(arr, s, e) {
+            if (s >= e) return 255;
+            const sl = arr.slice(s, e);
+            return sl.reduce((a, b) => a + b, 0) / sl.length;
+        }
+
+        function loadImage(url) {
+            return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = url; });
+        }
+    </script>
+</body>
+
+</html>
